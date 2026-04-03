@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>全能单位换算器</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 24px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            padding: 40px;
+            width: 100%;
+            max-width: 700px;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            text-align: center;
+            color: #2d3748;
+            margin-bottom: 8px;
+            font-size: 28px;
+            font-weight: 700;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #718096;
+            margin-bottom: 24px;
+            font-size: 14px;
+        }
+
+        /* 标签页样式 */
+        .tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 24px;
+            background: #f7fafc;
+            padding: 6px;
+            border-radius: 12px;
+            border: 2px solid #e2e8f0;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            background: transparent;
+            color: #718096;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .tab:hover {
+            color: #4a5568;
+            background: rgba(255, 255, 255, 0.5);
+        }
+
+        .tab.active {
+            background: white;
+            color: #667eea;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .tab-icon {
+            font-size: 16px;
+        }
+
+        /* 内容区域 */
+        .converter-content {
+            display: none;
+        }
+
+        .converter-content.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .input-group {
+            background: #f7fafc;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 16px;
+            border: 2px solid #e2e8f0;
+            transition: all 0.3s ease;
+        }
+
+        .input-group:focus-within {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .input-label {
+            display: block;
+            color: #4a5568;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .input-wrapper {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        input[type="number"] {
+            flex: 1;
+            border: none;
+            background: transparent;
+            font-size: 24px;
+            font-weight: 700;
+            color: #2d3748;
+            outline: none;
+            padding: 8px 0;
+        }
+
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        select {
+            border: none;
+            background: #edf2f7;
+            padding: 10px 16px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #2d3748;
+            cursor: pointer;
+            outline: none;
+            transition: all 0.2s;
+            min-width: 140px;
+        }
+
+        select:hover {
+            background: #e2e8f0;
+        }
+
+        .swap-btn {
+            display: flex;
+            justify-content: center;
+            margin: -8px 0;
+            position: relative;
+            z-index: 10;
+        }
+
+        .swap-btn button {
+            background: #667eea;
+            color: white;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 6px -1px rgba(102, 126, 234, 0.4);
+            transition: all 0.3s ease;
+        }
+
+        .swap-btn button:hover {
+            transform: rotate(180deg);
+            background: #764ba2;
+        }
+
+        .swap-btn button svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        .result-section {
+            margin-top: 24px;
+        }
+
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .result-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: #2d3748;
+        }
+
+        .quick-convert {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+            gap: 10px;
+            max-height: 300px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+
+        .quick-convert::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .quick-convert::-webkit-scrollbar-thumb {
+            background: #cbd5e0;
+            border-radius: 4px;
+        }
+
+        .convert-card {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            padding: 14px;
+            border-radius: 10px;
+            text-align: center;
+            transition: all 0.2s;
+            cursor: pointer;
+            border: 2px solid transparent;
+        }
+
+        .convert-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            border-color: #667eea;
+        }
+
+        .convert-card.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: transparent;
+        }
+
+        .convert-card.active .unit-value,
+        .convert-card.active .unit-name {
+            color: white;
+        }
+
+        .unit-value {
+            font-size: 16px;
+            font-weight: 700;
+            color: #2d3748;
+            margin-bottom: 4px;
+            word-break: break-all;
+            line-height: 1.2;
+        }
+
+        .unit-name {
+            font-size: 11px;
+            color: #718096;
+            font-weight: 500;
+        }
+
+        .formula {
+            margin-top: 20px;
+            padding: 14px;
+            background: #edf2f7;
+            border-radius: 10px;
+            font-size: 12px;
+            color: #4a5568;
+            text-align: center;
+            line-height: 1.5;
+        }
+
+        .formula strong {
+            color: #667eea;
+        }
+
+        @media (max-width: 640px) {
+            .container {
+                padding: 24px;
+            }
+            
+            h1 {
+                font-size: 24px;
+            }
+            
+            .tabs {
+                flex-direction: column;
+                gap: 4px;
+            }
+            
+            .tab {
+                padding: 10px;
+                justify-content: center;
+            }
+            
+            input[type="number"] {
+                font-size: 20px;
+            }
+            
+            .quick-convert {
+                grid-template-columns: repeat(2, 1fr);
+                max-height: 240px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>全能单位换算器</h1>
+        <p class="subtitle">功率 · 时间 · 重量 一站式转换</p>
+        
+        <!-- 标签页 -->
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('power')">
+                <span class="tab-icon">⚡</span>
+                <span>功率</span>
+            </button>
+            <button class="tab" onclick="switchTab('time')">
+                <span class="tab-icon">⏱️</span>
+                <span>时间</span>
+            </button>
+            <button class="tab" onclick="switchTab('weight')">
+                <span class="tab-icon">⚖️</span>
+                <span>重量</span>
+            </button>
+        </div>
+
+        <!-- 功率换算 -->
+        <div id="power" class="converter-content active">
+            <div class="input-group">
+                <label class="input-label">输入数值</label>
+                <div class="input-wrapper">
+                    <input type="number" class="calc-input" data-type="power" placeholder="0" value="1" step="any">
+                    <select class="unit-from" data-type="power">
+                        <option value="W">瓦特 (W)</option>
+                        <option value="kW">千瓦 (kW)</option>
+                        <option value="MW">兆瓦 (MW)</option>
+                        <option value="hp">英制马力 (hp)</option>
+                        <option value="ps">公制马力 (PS)</option>
+                        <option value="ftlb">英尺磅/秒 (ft·lb/s)</option>
+                        <option value="cals">卡路里/秒 (cal/s)</option>
+                        <option value="btu">BTU/小时 (BTU/h)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="swap-btn">
+                <button onclick="swapUnits('power')" title="交换单位">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"></path>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="input-group">
+                <label class="input-label">转换结果</label>
+                <div class="input-wrapper">
+                    <input type="number" class="calc-output" data-type="power" placeholder="0" readonly style="color: #667eea;">
+                    <select class="unit-to" data-type="power">
+                        <option value="W">瓦特 (W)</option>
+                        <option value="kW" selected>千瓦 (kW)</option>
+                        <option value="MW">兆瓦 (MW)</option>
+                        <option value="hp">英制马力 (hp)</option>
+                        <option value="ps">公制马力 (PS)</option>
+                        <option value="ftlb">英尺磅/秒 (ft·lb/s)</option>
+                        <option value="cals">卡路里/秒 (cal/s)</option>
+                        <option value="btu">BTU/小时 (BTU/h)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="result-section">
+                <div class="result-header">
+                    <span class="result-title">全部单位参考</span>
+                </div>
+                <div class="quick-convert" data-type="power"></div>
+            </div>
+
+            <div class="formula">
+                <strong>换算公式：</strong><span class="formula-text" data-type="power">1 W = 0.001 kW</span>
+            </div>
+        </div>
+
+        <!-- 时间换算 -->
+        <div id="time" class="converter-content">
+            <div class="input-group">
+                <label class="input-label">输入数值</label>
+                <div class="input-wrapper">
+                    <input type="number" class="calc-input" data-type="time" placeholder="0" value="1" step="any">
+                    <select class="unit-from" data-type="time">
+                        <option value="ms">毫秒 (ms)</option>
+                        <option value="s" selected>秒 (s)</option>
+                        <option value="min">分钟 (min)</option>
+                        <option value="h">小时 (h)</option>
+                        <option value="d">天 (d)</option>
+                        <option value="wk">周 (wk)</option>
+                        <option value="mo">月 (30天)</option>
+                        <option value="y">年 (365天)</option>
+                        <option value="century">世纪</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="swap-btn">
+                <button onclick="swapUnits('time')" title="交换单位">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"></path>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="input-group">
+                <label class="input-label">转换结果</label>
+                <div class="input-wrapper">
+                    <input type="number" class="calc-output" data-type="time" placeholder="0" readonly style="color: #667eea;">
+                    <select class="unit-to" data-type="time">
+                        <option value="ms">毫秒 (ms)</option>
+                        <option value="s">秒 (s)</option>
+                        <option value="min" selected>分钟 (min)</option>
+                        <option value="h">小时 (h)</option>
+                        <option value="d">天 (d)</option>
+                        <option value="wk">周 (wk)</option>
+                        <option value="mo">月 (30天)</option>
+                        <option value="y">年 (365天)</option>
+                        <option value="century">世纪</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="result-section">
+                <div class="result-header">
+                    <span class="result-title">全部单位参考</span>
+                </div>
+                <div class="quick-convert" data-type="time"></div>
+            </div>
+
+            <div class="formula">
+                <strong>换算公式：</strong><span class="formula-text" data-type="time">1 s = 0.0167 min</span>
+            </div>
+        </div>
+
+        <!-- 重量换算 -->
+        <div id="weight" class="converter-content">
+            <div class="input-group">
+                <label class="input-label">输入数值</label>
+                <div class="input-wrapper">
+                    <input type="number" class="calc-input" data-type="weight" placeholder="0" value="1" step="any">
+                    <select class="unit-from" data-type="weight">
+                        <option value="mg">毫克 (mg)</option>
+                        <option value="g">克 (g)</option>
+                        <option value="kg" selected>千克 (kg)</option>
+                        <option value="t">吨 (t)</option>
+                        <option value="lb">磅 (lb)</option>
+                        <option value="oz">盎司 (oz)</option>
+                        <option value="jin">市斤</option>
+                        <option value="liang">市两</option>
+                        <option value="ct">克拉 (ct)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="swap-btn">
+                <button onclick="swapUnits('weight')" title="交换单位">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"></path>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="input-group">
+                <label class="input-label">转换结果</label>
+                <div class="input-wrapper">
+                    <input type="number" class="calc-output" data-type="weight" placeholder="0" readonly style="color: #667eea;">
+                    <select class="unit-to" data-type="weight">
+                        <option value="mg">毫克 (mg)</option>
+                        <option value="g">克 (g)</option>
+                        <option value="kg">千克 (kg)</option>
+                        <option value="t">吨 (t)</option>
+                        <option value="lb" selected>磅 (lb)</option>
+                        <option value="oz">盎司 (oz)</option>
+                        <option value="jin">市斤</option>
+                        <option value="liang">市两</option>
+                        <option value="ct">克拉 (ct)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="result-section">
+                <div class="result-header">
+                    <span class="result-title">全部单位参考</span>
+                </div>
+                <div class="quick-convert" data-type="weight"></div>
+            </div>
+
+            <div class="formula">
+                <strong>换算公式：</strong><span class="formula-text" data-type="weight">1 kg = 2.2046 lb</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 单位定义
+        const unitData = {
+            power: {
+                W: { name: '瓦特', symbol: 'W', factor: 1 },
+                kW: { name: '千瓦', symbol: 'kW', factor: 1000 },
+                MW: { name: '兆瓦', symbol: 'MW', factor: 1000000 },
+                hp: { name: '英制马力', symbol: 'hp', factor: 745.699872 },
+                ps: { name: '公制马力', symbol: 'PS', factor: 735.49875 },
+                ftlb: { name: '英尺磅/秒', symbol: 'ft·lb/s', factor: 1.35581795 },
+                cals: { name: '卡路里/秒', symbol: 'cal/s', factor: 4.1868 },
+                btu: { name: 'BTU/小时', symbol: 'BTU/h', factor: 0.29307107 }
+            },
+            time: {
+                ms: { name: '毫秒', symbol: 'ms', factor: 0.001 },
+                s: { name: '秒', symbol: 's', factor: 1 },
+                min: { name: '分钟', symbol: 'min', factor: 60 },
+                h: { name: '小时', symbol: 'h', factor: 3600 },
+                d: { name: '天', symbol: 'd', factor: 86400 },
+                wk: { name: '周', symbol: 'wk', factor: 604800 },
+                mo: { name: '月(30天)', symbol: 'mo', factor: 2592000 },
+                y: { name: '年(365天)', symbol: 'y', factor: 31536000 },
+                century: { name: '世纪', symbol: 'century', factor: 3153600000 }
+            },
+            weight: {
+                mg: { name: '毫克', symbol: 'mg', factor: 0.000001 },
+                g: { name: '克', symbol: 'g', factor: 0.001 },
+                kg: { name: '千克', symbol: 'kg', factor: 1 },
+                t: { name: '吨', symbol: 't', factor: 1000 },
+                lb: { name: '磅', symbol: 'lb', factor: 0.45359237 },
+                oz: { name: '盎司', symbol: 'oz', factor: 0.02834952 },
+                jin: { name: '市斤', symbol: '斤', factor: 0.5 },
+                liang: { name: '市两', symbol: '两', factor: 0.05 },
+                ct: { name: '克拉', symbol: 'ct', factor: 0.0002 }
+            }
+        };
+
+        // 切换标签页
+        function switchTab(type) {
+            // 更新按钮状态
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+                if (tab.textContent.includes(type === 'power' ? '功率' : type === 'time' ? '时间' : '重量')) {
+                    tab.classList.add('active');
+                }
+            });
+            
+            // 更新内容显示
+            document.querySelectorAll('.converter-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            document.getElementById(type).classList.add('active');
+            
+            // 初始化该类型的计算器
+            initCalculator(type);
+        }
+
+        // 初始化计算器
+        function initCalculator(type) {
+            const container = document.getElementById(type);
+            const fromSelect = container.querySelector('.unit-from');
+            const toSelect = container.querySelector('.unit-to');
+            const input = container.querySelector('.calc-input');
+            const quickContainer = container.querySelector('.quick-convert');
+            
+            // 渲染快速换算卡片
+            quickContainer.innerHTML = '';
+            Object.keys(unitData[type]).forEach(key => {
+                const card = document.createElement('div');
+                card.className = 'convert-card';
+                card.dataset.unit = key;
+                card.innerHTML = `
+                    <div class="unit-value">-</div>
+                    <div class="unit-name">${unitData[type][key].name}</div>
+                `;
+                card.onclick = () => {
+                    toSelect.value = key;
+                    updateConversion(type);
+                };
+                quickContainer.appendChild(card);
+            });
+            
+            // 绑定事件
+            input.oninput = () => updateConversion(type);
+            fromSelect.onchange = () => updateConversion(type);
+            toSelect.onchange = () => updateConversion(type);
+            
+            // 初始计算
+            updateConversion(type);
+        }
+
+        // 更新换算
+        function updateConversion(type) {
+            const container = document.getElementById(type);
+            const input = container.querySelector('.calc-input');
+            const output = container.querySelector('.calc-output');
+            const fromSelect = container.querySelector('.unit-from');
+            const toSelect = container.querySelector('.unit-to');
+            const formulaText = container.querySelector('.formula-text');
+            
+            const inputVal = parseFloat(input.value) || 0;
+            const from = fromSelect.value;
+            const to = toSelect.value;
+            const units = unitData[type];
+            
+            // 换算：先转为基准单位(功率:W, 时间:s, 重量:kg)，再转为目标
+            let baseValue;
+            if (type === 'power') baseValue = inputVal * units[from].factor;
+            else if (type === 'time') baseValue = inputVal * units[from].factor;
+            else if (type === 'weight') baseValue = inputVal * units[from].factor;
+            
+            const result = baseValue / units[to].factor;
+            output.value = formatNumber(result);
+            
+            // 更新公式
+            const rate = units[from].factor / units[to].factor;
+            formulaText.textContent = `1 ${units[from].symbol} = ${formatNumber(rate)} ${units[to].symbol}`;
+            
+            // 更新所有参考卡片
+            const cards = container.querySelectorAll('.convert-card');
+            cards.forEach(card => {
+                const unitKey = card.dataset.unit;
+                const val = baseValue / units[unitKey].factor;
+                card.querySelector('.unit-value').textContent = formatNumber(val);
+                card.classList.toggle('active', unitKey === to);
+            });
+        }
+
+        // 交换单位
+        function swapUnits(type) {
+            const container = document.getElementById(type);
+            const fromSelect = container.querySelector('.unit-from');
+            const toSelect = container.querySelector('.unit-to');
+            
+            const temp = fromSelect.value;
+            fromSelect.value = toSelect.value;
+            toSelect.value = temp;
+            
+            updateConversion(type);
+        }
+
+        // 格式化数字
+        function formatNumber(num) {
+            if (num === 0) return '0';
+            if (Math.abs(num) < 0.0001 || Math.abs(num) > 10000000) {
+                return num.toExponential(4);
+            }
+            return parseFloat(num.toFixed(6)).toString();
+        }
+
+        // 页面加载时初始化
+        window.onload = () => {
+            initCalculator('power');
+            initCalculator('time');
+            initCalculator('weight');
+        };
+    </script>
+</body>
+</html>
